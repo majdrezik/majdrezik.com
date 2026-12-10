@@ -10,6 +10,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[1]
 BLOGS_DIR = ROOT / "assets" / "blogs"
 OUT_DIR = ROOT / "blogs"
+SITE = "https://majdrezik.com"
 
 
 def slugify(title: str) -> str:
@@ -298,7 +299,17 @@ def main() -> None:
             }
         )
     (OUT_DIR / "posts.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(f"Generated {len(posts)} blog pages + index + posts.json")
+
+    # Sitemap for search engines
+    urls = [f"{SITE}/", f"{SITE}/blogs/"] + [f"{SITE}/blogs/{p['slug']}.html" for p in posts]
+    sitemap = "\n".join(f"  <url><loc>{u}</loc></url>" for u in urls)
+    (ROOT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{sitemap}\n</urlset>\n",
+        encoding="utf-8",
+    )
+    print(f"Generated {len(posts)} blog pages + index + posts.json + sitemap.xml")
 
 
 if __name__ == "__main__":
