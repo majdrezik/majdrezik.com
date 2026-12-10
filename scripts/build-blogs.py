@@ -2,8 +2,10 @@
 """Generate /blogs/*.html pages and a posts manifest from assets/blogs/."""
 from __future__ import annotations
 
+import datetime as dt
 import json
 import re
+from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import quote
 
@@ -11,6 +13,10 @@ ROOT = Path(__file__).resolve().parents[1]
 BLOGS_DIR = ROOT / "assets" / "blogs"
 OUT_DIR = ROOT / "blogs"
 SITE = "https://majdrezik.com"
+HOME = ROOT / "index.html"
+CAROUSEL_START = "<!-- BLOG-CAROUSEL:START -->"
+CAROUSEL_END = "<!-- BLOG-CAROUSEL:END -->"
+CAROUSEL_SIZE = 10
 
 
 def slugify(title: str) -> str:
@@ -57,7 +63,7 @@ def md_to_html(body: str) -> str:
         if not stripped:
             flush_list()
             continue
-        if stripped.startswith("Source:"):
+        if stripped.startswith(("Source:", "Sources:")):
             flush_list()
             source = stripped
             continue
@@ -108,12 +114,18 @@ def parse_blog(folder: Path) -> dict:
     excerpt = "Read the full article."
     for para in body.split("\n"):
         p = para.strip()
-        if not p or p.startswith("#") or p.startswith("Source:") or p.startswith("- "):
+        if not p or p.startswith("#") or p.startswith("Source") or p.startswith("- "):
             continue
         excerpt = p
         break
     if len(excerpt) > 160:
         excerpt = excerpt[:157].rsplit(" ", 1)[0] + "…"
+
+    meta = {}
+    meta_file = folder / "meta.json"
+    if meta_file.exists():
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+    date = meta.get("date") or dt.date.fromtimestamp(folder.stat().st_mtime).isoformat()
 
     return {
         "title": title,
@@ -122,7 +134,9 @@ def parse_blog(folder: Path) -> dict:
         "image": img.name if img else None,
         "body": body,
         "excerpt": excerpt,
-        "mtime": folder.stat().st_mtime,
+        "date": date,
+        "kind": meta.get("kind", "daily"),
+        "cve": meta.get("cve"),
     }
 
 
@@ -131,8 +145,18 @@ ARTICLE_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{title} — Majd Rezik</title>
+  <title>{title} | Majd Rezik</title>
   <meta name="description" content="{excerpt}">
+  <link rel="canonical" href="{url}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{url}">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{excerpt}">
+  <meta property="og:image" content="{image_url}">
+  <meta property="article:published_time" content="{date}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="Majd Rezik blog" href="{site}/blogs/feed.xml">
+  <script type="application/ld+json">{jsonld}</script>
   <link href="../assets/img/favicon.ico" rel="icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -167,6 +191,7 @@ ARTICLE_TEMPLATE = """<!DOCTYPE html>
           {hero_img}
           <div class="section-label">blog.post</div>
           <h1 class="blog-post__title">{title}</h1>
+          <div class="blog-post__meta"><time datetime="{date}">{date_human}</time>{badge}</div>
           <div class="blog-post__content">
             {content}
           </div>
@@ -190,8 +215,10 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Blogs — Majd Rezik</title>
+  <title>Blogs | Majd Rezik</title>
   <meta name="description" content="DevOps, cloud, Kubernetes, and AI infrastructure notes by Majd Rezik.">
+  <link rel="canonical" href="https://majdrezik.com/blogs/">
+  <link rel="alternate" type="application/rss+xml" title="Majd Rezik blog" href="https://majdrezik.com/blogs/feed.xml">
   <link href="../assets/img/favicon.ico" rel="icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -217,7 +244,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     <div class="cc-container">
       <div class="section-label">blog.stream</div>
       <h1 class="section-title">Blogs</h1>
-      <p class="section-lead">Notes on DevOps, cloud, Kubernetes, and AI infrastructure.</p>
+      <p class="section-lead">Notes on DevOps, security, cloud, and AI. A new one most days, plus quick write-ups when a serious CVE drops.</p>
       <div class="blog-index-grid">
         {cards}
       </div>
@@ -235,13 +262,85 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
 """
 
 
+def human_date(iso: str) -> str:
+    d = dt.date.fromisoformat(iso[:10])
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
+def card_meta(p: dict) -> str:
+    label = f"CVE · {p['cve']}" if p["kind"] == "cve" and p.get("cve") else "POST · ARTICLE"
+    return f"{label} · {human_date(p['date']).upper()}"
+
+
+def card_html(p: dict, prefix: str, heading: str, indent: str) -> str:
+    img_html = ""
+    if p["image"]:
+        src = f"{prefix}assets/blogs/{quote(p['folder'])}/{quote(p['image'])}"
+        img_html = (
+            f'<div class="blog-card__img"><img src="{src}" alt="{esc(p["title"])}" loading="lazy"></div>'
+        )
+    # Pages under /blogs link siblings directly; the homepage links into blogs/
+    href = f"{'' if prefix else 'blogs/'}{esc(p['slug'])}.html"
+    lines = [
+        f'<a class="blog-card" href="{href}">',
+        f"  {img_html}",
+        '  <div class="blog-card__content">',
+        f'    <div class="blog-card__meta">{esc(card_meta(p))}</div>',
+        f"    <{heading}>{esc(p['title'])}</{heading}>",
+        f"    <p>{esc(p['excerpt'])}</p>",
+        '    <span class="blog-card__cta">Read article <i class="bi bi-arrow-right"></i></span>',
+        "  </div>",
+        "</a>",
+    ]
+    return "\n".join(indent + l for l in lines)
+
+
+def update_home_carousel(posts: list[dict]) -> None:
+    html = HOME.read_text(encoding="utf-8")
+    if CAROUSEL_START not in html or CAROUSEL_END not in html:
+        print("index.html has no carousel markers, skipping homepage update")
+        return
+    indent = " " * 12
+    cards = "\n\n".join(card_html(p, "", "h3", indent) for p in posts[:CAROUSEL_SIZE])
+    before, rest = html.split(CAROUSEL_START, 1)
+    _, after = rest.split(CAROUSEL_END, 1)
+    HOME.write_text(f"{before}{CAROUSEL_START}\n{cards}\n{indent}{CAROUSEL_END}{after}", encoding="utf-8")
+
+
+def write_feed(posts: list[dict]) -> None:
+    items = []
+    for p in posts[:30]:
+        d = dt.datetime.fromisoformat(p["date"] if "T" in p["date"] else p["date"] + "T08:00:00+02:00")
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=dt.timezone.utc)
+        url = f"{SITE}/blogs/{p['slug']}.html"
+        items.append(
+            "    <item>\n"
+            f"      <title>{esc(p['title'])}</title>\n"
+            f"      <link>{url}</link>\n"
+            f"      <guid>{url}</guid>\n"
+            f"      <pubDate>{format_datetime(d)}</pubDate>\n"
+            f"      <description>{esc(p['excerpt'])}</description>\n"
+            "    </item>"
+        )
+    (OUT_DIR / "feed.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n'
+        "    <title>Majd Rezik blog</title>\n"
+        f"    <link>{SITE}/blogs/</link>\n"
+        "    <description>DevOps, security, cloud, and AI notes by Majd Rezik.</description>\n"
+        + "\n".join(items)
+        + "\n  </channel>\n</rss>\n",
+        encoding="utf-8",
+    )
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     posts = []
     for folder in BLOGS_DIR.iterdir():
         if folder.is_dir():
             posts.append(parse_blog(folder))
-    posts.sort(key=lambda p: p["mtime"], reverse=True)
+    posts.sort(key=lambda p: (p["date"], p["title"]), reverse=True)
 
     # Clean old generated html (keep posts.json optional)
     for old in OUT_DIR.glob("*.html"):
@@ -249,17 +348,32 @@ def main() -> None:
 
     cards = []
     for p in posts:
-        img_html = ""
+        url = f"{SITE}/blogs/{p['slug']}.html"
         if p["image"]:
-            # Encode each path segment so spaces / special chars work in browsers
-            folder_enc = quote(p["folder"])
-            img_enc = quote(p["image"])
-            src = f"../assets/blogs/{folder_enc}/{img_enc}"
-            img_html = f'<div class="blog-card__img"><img src="{src}" alt="{esc(p["title"])}"></div>'
+            src = f"../assets/blogs/{quote(p['folder'])}/{quote(p['image'])}"
             hero = f'<div class="blog-post__hero"><img src="{src}" alt="{esc(p["title"])}"></div>'
+            image_url = f"{SITE}/assets/blogs/{quote(p['folder'])}/{quote(p['image'])}"
         else:
             hero = ""
-            img_html = ""
+            image_url = f"{SITE}/assets/img/profile-img.jpg"
+        jsonld = json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "BlogPosting",
+                "headline": p["title"],
+                "description": p["excerpt"],
+                "image": image_url,
+                "datePublished": p["date"],
+                "mainEntityOfPage": url,
+                "author": {"@type": "Person", "name": "Majd Rezik", "url": f"{SITE}/"},
+            },
+            ensure_ascii=False,
+        ).replace("</", "<\\/")
+        badge = (
+            f' <span class="blog-post__badge">{esc(p["cve"])}</span>'
+            if p["kind"] == "cve" and p.get("cve")
+            else ""
+        )
 
         page = ARTICLE_TEMPLATE.format(
             title=esc(p["title"]),
@@ -267,23 +381,18 @@ def main() -> None:
             slug=esc(p["slug"]),
             hero_img=hero,
             content=md_to_html(p["body"]),
+            url=url,
+            image_url=image_url,
+            date=esc(p["date"]),
+            date_human=human_date(p["date"]),
+            badge=badge,
+            site=SITE,
+            jsonld=jsonld,
         )
         (OUT_DIR / f"{p['slug']}.html").write_text(page, encoding="utf-8")
+        cards.append(card_html(p, "../", "h2", " " * 8))
 
-        cards.append(
-            f"""
-        <a class="blog-card" href="{esc(p['slug'])}.html">
-          {img_html}
-          <div class="blog-card__content">
-            <div class="blog-card__meta">POST · ARTICLE</div>
-            <h2>{esc(p['title'])}</h2>
-            <p>{esc(p['excerpt'])}</p>
-            <span class="blog-card__cta">Read article <i class="bi bi-arrow-right"></i></span>
-          </div>
-        </a>"""
-        )
-
-    index = INDEX_TEMPLATE.format(cards="\n".join(cards))
+    index = INDEX_TEMPLATE.format(cards="\n\n".join(cards))
     (OUT_DIR / "index.html").write_text(index, encoding="utf-8")
 
     # Manifest for homepage carousel (paths relative to site root)
@@ -293,6 +402,8 @@ def main() -> None:
             {
                 "title": p["title"],
                 "slug": p["slug"],
+                "date": p["date"],
+                "kind": p["kind"],
                 "href": f"blogs/{p['slug']}.html",
                 "image": f"assets/blogs/{p['folder']}/{p['image']}" if p["image"] else None,
                 "excerpt": p["excerpt"],
@@ -300,16 +411,22 @@ def main() -> None:
         )
     (OUT_DIR / "posts.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
+    write_feed(posts)
+    update_home_carousel(posts)
+
     # Sitemap for search engines
-    urls = [f"{SITE}/", f"{SITE}/blogs/"] + [f"{SITE}/blogs/{p['slug']}.html" for p in posts]
-    sitemap = "\n".join(f"  <url><loc>{u}</loc></url>" for u in urls)
+    entries = [(f"{SITE}/", posts[0]["date"] if posts else None), (f"{SITE}/blogs/", posts[0]["date"] if posts else None)]
+    entries += [(f"{SITE}/blogs/{p['slug']}.html", p["date"]) for p in posts]
+    sitemap = "\n".join(
+        f"  <url><loc>{u}</loc>" + (f"<lastmod>{d[:10]}</lastmod>" if d else "") + "</url>" for u, d in entries
+    )
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"{sitemap}\n</urlset>\n",
         encoding="utf-8",
     )
-    print(f"Generated {len(posts)} blog pages + index + posts.json + sitemap.xml")
+    print(f"Generated {len(posts)} blog pages + index + posts.json + feed.xml + sitemap.xml")
 
 
 if __name__ == "__main__":

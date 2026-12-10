@@ -1,0 +1,17 @@
+{
+  "_note": "next_topic.py picks the category used least recently. Angles are prompts, not titles; pick one that fits today's news or write an evergreen piece from it.",
+  "categories": {
+    "devops": ["CI/CD pipeline design", "release strategies (canary, blue/green, feature flags)", "GitOps", "incident response and postmortems", "on-call and alert fatigue", "build caching and speed", "monorepo vs polyrepo tooling", "DORA metrics in practice"],
+    "devsecops": ["secrets management", "SBOMs and dependency pinning", "container image scanning", "policy as code (OPA, Kyverno)", "signing artifacts (Sigstore, cosign)", "shift-left that actually works", "pipeline hardening", "least privilege for CI runners"],
+    "security": ["ransomware trends", "identity attacks and MFA fatigue", "phishing that targets engineers", "zero trust in practice", "browser and endpoint security", "breach writeups and lessons", "passkeys", "threat modeling for small teams"],
+    "cloud-security": ["IAM mistakes in AWS/Azure/GCP", "public bucket and storage exposure", "cloud logging and detection", "CSPM and misconfiguration", "workload identity federation", "KMS and encryption choices", "multi-account guardrails", "metadata service abuse"],
+    "cloud-engineering": ["cost optimization and FinOps", "multi-region design", "serverless tradeoffs", "managed Kubernetes (EKS, AKS, GKE)", "networking (VPC, private links, egress)", "landing zones", "migrations that went right or wrong", "observability stacks"],
+    "cloud-providers": ["AWS news and launches", "Azure news and launches", "Google Cloud news and launches", "Cloudflare and edge platforms", "smaller clouds (Hetzner, DigitalOcean, OVH)", "pricing changes", "outages and what they taught us"],
+    "kubernetes": ["new Kubernetes releases", "operators and controllers", "autoscaling (HPA, KEDA, Karpenter)", "network policies and service mesh", "storage on Kubernetes", "multi-tenancy", "upgrading clusters safely"],
+    "ai": ["AI coding agents in real teams", "LLM infrastructure and inference cost", "AI security and prompt injection", "MCP and agent tooling", "evaluating models for production", "open models vs hosted APIs", "AI in operations (AIOps)", "GPU scheduling"],
+    "automation": ["infrastructure as code (Terraform, OpenTofu, Pulumi)", "Ansible and config management", "scripting habits that save hours", "ChatOps", "self-service platforms", "automating compliance evidence", "cron jobs that should be workflows"],
+    "software-engineering": ["code review culture", "testing strategy", "technical debt", "API design", "architecture decisions", "developer experience", "documentation that people read", "career growth for engineers"],
+    "seo-websites": ["technical SEO for developers", "Core Web Vitals", "static sites and Jamstack", "structured data", "site performance on a budget", "hosting a personal site", "search changes from AI answers", "accessibility basics"],
+    "platform-engineering": ["internal developer platforms", "golden paths", "Backstage and portals", "platform team metrics", "paved roads vs freedom", "self-service infra"]
+  }
+}

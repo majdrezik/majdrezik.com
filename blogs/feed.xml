@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Majd Rezik blog</title>
+    <link>https://majdrezik.com/blogs/</link>
+    <description>DevOps, security, cloud, and AI notes by Majd Rezik.</description>
+    <item>
+      <title>TeamCity build agents can be hijacked, patch CVE-2026-136858 now</title>
+      <link>https://majdrezik.com/blogs/teamcity-build-agents-can-be-hijacked-patch-cve-2026-136858-now.html</link>
+      <guid>https://majdrezik.com/blogs/teamcity-build-agents-can-be-hijacked-patch-cve-2026-136858-now.html</guid>
+      <pubDate>Thu, 10 Dec 2026 19:30:00 +0200</pubDate>
+      <description>If you run TeamCity on your own servers, put the upgrade on today's list. CVE-2026-136858 lets someone with nothing more than network access to the server…</description>
+    </item>
+    <item>
+      <title>AI coding agents just exposed a new supply-chain problem</title>
+      <link>https://majdrezik.com/blogs/ai-coding-agents-just-exposed-a-new-supply-chain-problem.html</link>
+      <guid>https://majdrezik.com/blogs/ai-coding-agents-just-exposed-a-new-supply-chain-problem.html</guid>
+      <pubDate>Tue, 22 Sep 2026 08:00:00 +0200</pubDate>
+      <description>We’ve spent years learning to pin dependencies.</description>
+    </item>
+    <item>
+      <title>AI agents are starting to behave like untrusted network clients</title>
+      <link>https://majdrezik.com/blogs/ai-agents-are-starting-to-behave-like-untrusted-network-clients.html</link>
+      <guid>https://majdrezik.com/blogs/ai-agents-are-starting-to-behave-like-untrusted-network-clients.html</guid>
+      <pubDate>Mon, 21 Sep 2026 08:00:00 +0200</pubDate>
+      <description>The biggest security lesson from the last 24 hours is not about a new model release.</description>
+    </item>
+    <item>
+      <title>AI infrastructure is splitting into specialized silicon and optical networking</title>
+      <link>https://majdrezik.com/blogs/ai-infrastructure-is-splitting-into-specialized-silicon-and-optical-networking.html</link>
+      <guid>https://majdrezik.com/blogs/ai-infrastructure-is-splitting-into-specialized-silicon-and-optical-networking.html</guid>
+      <pubDate>Sun, 20 Sep 2026 08:00:00 +0200</pubDate>
+      <description>The next phase of AI infrastructure may be less about buying more GPUs—and more about redesigning the entire data center around inference.</description>
+    </item>
+    <item>
+      <title>AWS and Azure are turning multicloud networking into a managed service</title>
+      <link>https://majdrezik.com/blogs/aws-and-azure-are-turning-multicloud-networking-into-a-managed-service.html</link>
+      <guid>https://majdrezik.com/blogs/aws-and-azure-are-turning-multicloud-networking-into-a-managed-service.html</guid>
+      <pubDate>Sat, 19 Sep 2026 08:00:00 +0200</pubDate>
+      <description>For years, connecting AWS and Azure privately meant coordinating circuits, routers, routing policies, encryption, monitoring, and two separate providers.</description>
+    </item>
+    <item>
+      <title>Autonomous AI needs the same operational guardrails as production infrastructure</title>
+      <link>https://majdrezik.com/blogs/autonomous-ai-needs-the-same-operational-guardrails-as-production-infrastructure.html</link>
+      <guid>https://majdrezik.com/blogs/autonomous-ai-needs-the-same-operational-guardrails-as-production-infrastructure.html</guid>
+      <pubDate>Fri, 18 Sep 2026 08:00:00 +0200</pubDate>
+      <description>Read the full article.</description>
+    </item>
+    <item>
+      <title>Kubernetes is finally making rootless nodes practical</title>
+      <link>https://majdrezik.com/blogs/kubernetes-is-finally-making-rootless-nodes-practical.html</link>
+      <guid>https://majdrezik.com/blogs/kubernetes-is-finally-making-rootless-nodes-practical.html</guid>
+      <pubDate>Thu, 17 Sep 2026 08:00:00 +0200</pubDate>
+      <description>Most Kubernetes security conversations focus on workloads running as non-root.</description>
+    </item>
+    <item>
+      <title>AI gateways are becoming a frontline security risk</title>
+      <link>https://majdrezik.com/blogs/ai-gateways-are-becoming-a-frontline-security-risk.html</link>
+      <guid>https://majdrezik.com/blogs/ai-gateways-are-becoming-a-frontline-security-risk.html</guid>
+      <pubDate>Wed, 16 Sep 2026 08:00:00 +0200</pubDate>
+      <description>AI infrastructure is moving fast—but attackers are moving with it.</description>
+    </item>
+    <item>
+      <title>AI infrastructure is becoming agent-ready</title>
+      <link>https://majdrezik.com/blogs/ai-infrastructure-is-becoming-agent-ready.html</link>
+      <guid>https://majdrezik.com/blogs/ai-infrastructure-is-becoming-agent-ready.html</guid>
+      <pubDate>Tue, 15 Sep 2026 08:00:00 +0200</pubDate>
+      <description>Read the full article.</description>
+    </item>
+    <item>
+      <title>The real bottleneck in AI development is moving from code to production</title>
+      <link>https://majdrezik.com/blogs/the-real-bottleneck-in-ai-development-is-moving-from-code-to-production.html</link>
+      <guid>https://majdrezik.com/blogs/the-real-bottleneck-in-ai-development-is-moving-from-code-to-production.html</guid>
+      <pubDate>Mon, 14 Sep 2026 08:00:00 +0200</pubDate>
+      <description>AI is making it dramatically easier to write software.</description>
+    </item>
+    <item>
+      <title>Kubernetes v1.37 is making large API reads more predictable</title>
+      <link>https://majdrezik.com/blogs/kubernetes-v1-37-is-making-large-api-reads-more-predictable.html</link>
+      <guid>https://majdrezik.com/blogs/kubernetes-v1-37-is-making-large-api-reads-more-predictable.html</guid>
+      <pubDate>Sun, 13 Sep 2026 08:00:00 +0200</pubDate>
+      <description>One of the most useful Kubernetes changes this week is not a new developer-facing feature.</description>
+    </item>
+  </channel>
+</rss>
