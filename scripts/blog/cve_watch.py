@@ -20,7 +20,8 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
-STATE = Path.home() / ".local/share/majdrezik-blog/cve_state.json"
+# Kept in the repo so cloud runs (fresh checkout each time) remember it.
+STATE = Path(__file__).resolve().parent / "cve_state.json"
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 NVD_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 UA = {"User-Agent": "majdrezik.com-blog-cve-watch"}

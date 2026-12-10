@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-PY="$HOME/.local/share/majdrezik-blog/venv/bin/python"
+PY="$("$(dirname "$0")/setup.sh")"
 DIR="${1:?usage: publish.sh assets/blogs/<Title> [--dry-run]}"
 DRY="${2:-}"
 cd "$REPO"
