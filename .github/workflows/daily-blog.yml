@@ -1,0 +1,46 @@
+name: Daily blog post
+
+on:
+  schedule:
+    # 06:00 UTC = 08:00 in Israel in winter, 09:00 in summer
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+# Never let two publishing runs push at the same time.
+concurrency:
+  group: site-publish
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Tooling
+        run: |
+          sudo apt-get install -y -qq libcairo2 fonts-dejavu-core >/dev/null
+          echo "BLOG_PY=$(scripts/blog/setup.sh)" >> "$GITHUB_ENV"
+          git config user.name "Majd Rezik (blog bot)"
+          git config user.email "majdrezik@users.noreply.github.com"
+
+      - name: Write and publish
+        uses: anthropics/claude-code-action@v1
+        env:
+          TZ: Asia/Jerusalem
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "Read scripts/blog/prompts/daily.md and carry it out exactly."
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 120
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
